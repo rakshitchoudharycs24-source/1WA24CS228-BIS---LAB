@@ -1,0 +1,54 @@
+import numpy as np
+
+# Parameters
+N = 20
+D = 3
+T = 100
+w = 0.5
+c1 = 1.5
+c2 = 1.5
+LB = -10
+UB = 10
+
+# Fitness function
+def fitness(x):
+    return np.sum(x**2)
+
+# Update velocity
+def update_velocity(x, v, pbest, gbest):
+    r1 = np.random.rand(D)
+    r2 = np.random.rand(D)
+
+    return w*v + c1*r1*(pbest-x) + c2*r2*(gbest-x)
+
+# Update position
+def update_position(x, v):
+    return np.clip(x+v, LB, UB)
+
+# Initialize positions and velocities
+x = np.random.uniform(LB, UB, (N, D))
+v = np.zeros((N, D))
+
+# Initialize personal and global best
+pbest = x.copy()
+gbest = min(pbest, key=fitness).copy()
+
+# Main algorithm
+for t in range(T):
+
+    for i in range(N):
+
+        v[i] = update_velocity(x[i], v[i],
+                               pbest[i], gbest)
+
+        x[i] = update_position(x[i], v[i])
+
+        if fitness(x[i]) < fitness(pbest[i]):
+            pbest[i] = x[i].copy()
+
+        if fitness(pbest[i]) < fitness(gbest):
+            gbest = pbest[i].copy()
+
+# Display result
+print("Best solution:", gbest)
+print("Best fitness:", fitness(gbest))
