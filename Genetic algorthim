@@ -1,0 +1,57 @@
+import random
+
+# Objective function
+def fitness(x):
+    return sum(i**2 for i in x)
+
+# Parameters
+N = 20
+D = 3
+G = 100
+LB = -10
+UB = 10
+MR = 0.1
+CR = 0.8
+
+# Initialize population
+pop = [[random.uniform(LB, UB)
+        for j in range(D)] for i in range(N)]
+
+# Genetic Algorithm
+for g in range(G):
+
+    # Evaluate and sort population
+    pop.sort(key=fitness)
+
+    # Preserve best solution
+    new_pop = [pop[0][:]]
+
+    while len(new_pop) < N:
+
+        # Selection
+        p1 = random.choice(pop[:N//2])
+        p2 = random.choice(pop[:N//2])
+
+        # Crossover
+        if random.random() < CR:
+            point = random.randint(1, D-1)
+            child = p1[:point] + p2[point:]
+        else:
+            child = p1[:]
+
+        # Mutation
+        for j in range(D):
+            if random.random() < MR:
+                child[j] = random.uniform(LB, UB)
+
+        new_pop.append(child)
+
+    pop = new_pop
+
+# Best solution
+best = min(pop, key=fitness)
+
+print("Best solution:", best)
+print("Best fitness:", fitness(best))
+
+# in case of any other example only change the def function to find the required changes ..
