@@ -1,0 +1,65 @@
+import numpy as np
+
+# Parameters
+N = 4
+D = 3
+T = 100
+LB = -10
+UB = 10
+
+# Fitness function
+def fitness(x):
+    return np.sum(x**2)
+
+# Get neighboring cells
+def get_neighbors(grid, i, j):
+    return [
+        grid[(i-1)%N, j],
+        grid[(i+1)%N, j],
+        grid[i, (j-1)%N],
+        grid[i, (j+1)%N]
+    ]
+
+# Update cell
+def update_cell(cell, neighbors):
+
+    best_neighbor = min(neighbors, key=fitness)
+
+    new_cell = best_neighbor + np.random.uniform(-1, 1, D)
+
+    new_cell = np.clip(new_cell, LB, UB)
+
+    if fitness(new_cell) < fitness(cell):
+        return new_cell
+
+    return cell
+
+# Initialize grid
+grid = np.random.uniform(LB, UB, (N, N, D))
+
+best = min(grid.reshape(-1, D), key=fitness).copy()
+
+# Main algorithm
+for t in range(T):
+
+    new_grid = grid.copy()
+
+    for i in range(N):
+        for j in range(N):
+
+            neighbors = get_neighbors(grid, i, j)
+
+            new_grid[i, j] = update_cell(
+                grid[i, j], neighbors)
+
+    grid = new_grid
+
+    current_best = min(grid.reshape(-1, D),
+                       key=fitness)
+
+    if fitness(current_best) < fitness(best):
+        best = current_best.copy()
+
+# Display result
+print("Best solution:", best)
+print("Best fitness:", fitness(best))
