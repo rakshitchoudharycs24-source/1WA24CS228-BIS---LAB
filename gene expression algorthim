@@ -1,0 +1,80 @@
+import random
+
+random.seed(7)
+
+# Parameters
+N = 30
+G = 100
+MR = 0.1
+CR = 0.8
+
+# Dataset
+X = [-2, -1, 0, 1, 2]
+Y = [3, 0, 1, 6, 15]
+
+# Generate a random gene
+def random_gene(i):
+    if i == 3:
+        return random.randint(1, 3)
+    return random.randint(-5, 5)
+
+# Gene expression
+def gene_expression(chromosome):
+    a, b, c, p = chromosome
+    return lambda x: a*x**p + b*x + c
+
+# Fitness function
+def fitness(chromosome):
+    f = gene_expression(chromosome)
+
+    return sum((f(x)-y)**2
+               for x, y in zip(X, Y))/len(X)
+
+# Selection
+def selection(pop):
+    return random.sample(pop[:N//2], 2)
+
+# Crossover
+def crossover(p1, p2):
+    point = random.randint(1, 3)
+    return p1[:point] + p2[point:]
+
+# Mutation
+def mutation(child):
+    for i in range(4):
+        if random.random() < MR:
+            child[i] = random_gene(i)
+    return child
+
+# Initialize population
+pop = [[random_gene(i) for i in range(4)]
+       for j in range(N)]
+
+# Main algorithm
+for g in range(G):
+
+    pop.sort(key=fitness)
+    new_pop = [pop[0][:]]
+
+    while len(new_pop) < N:
+
+        p1, p2 = selection(pop)
+
+        if random.random() < CR:
+            child = crossover(p1, p2)
+        else:
+            child = p1[:]
+
+        child = mutation(child)
+        new_pop.append(child)
+
+    pop = new_pop
+
+# Best solution
+best = min(pop, key=fitness)
+
+a, b, c, p = best
+
+print("Best chromosome:", best)
+print(f"Expression: {a}x^{p} + ({b})x + ({c})")
+print("Best fitness:", fitness(best))
