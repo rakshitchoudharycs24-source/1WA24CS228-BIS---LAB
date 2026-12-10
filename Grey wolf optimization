@@ -1,0 +1,65 @@
+import numpy as np
+
+# Parameters
+N = 20
+D = 3
+T = 100
+LB = -10
+UB = 10
+
+# Fitness function
+def fitness(x):
+    return np.sum(x**2)
+
+# Select leaders
+def select_leaders(wolves):
+    order = np.argsort([fitness(x) for x in wolves])
+
+    alpha = wolves[order[0]].copy()
+    beta = wolves[order[1]].copy()
+    delta = wolves[order[2]].copy()
+
+    return alpha, beta, delta
+
+# Update position
+def update_position(x, leader, a):
+    r1 = np.random.rand(D)
+    r2 = np.random.rand(D)
+
+    A = 2*a*r1 - a
+    C = 2*r2
+
+    distance = abs(C*leader - x)
+
+    return leader - A*distance
+
+# Initialize wolves
+wolves = np.random.uniform(LB, UB, (N, D))
+
+best = min(wolves, key=fitness).copy()
+
+# Main algorithm
+for t in range(T):
+
+    alpha, beta, delta = select_leaders(wolves)
+
+    a = 2 - 2*t/T
+
+    for i in range(N):
+
+        X1 = update_position(wolves[i], alpha, a)
+        X2 = update_position(wolves[i], beta, a)
+        X3 = update_position(wolves[i], delta, a)
+
+        wolves[i] = (X1 + X2 + X3)/3
+
+        wolves[i] = np.clip(wolves[i], LB, UB)
+
+    current_best = min(wolves, key=fitness)
+
+    if fitness(current_best) < fitness(best):
+        best = current_best.copy()
+
+# Display result
+print("Best solution:", best)
+print("Best fitness:", fitness(best))
